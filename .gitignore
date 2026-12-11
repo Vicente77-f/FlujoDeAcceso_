@@ -16,6 +16,7 @@ local.properties
 .kotlin/
 # Llave de firma y APK generados: nunca se suben
 *.jks
+!app/keystore/flujodeacceso.jks
 *.keystore
 /app/release/
 /app/debug/

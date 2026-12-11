@@ -19,9 +19,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Firma del equipo: la misma llave para debug y release
+    signingConfigs {
+        create("equipo") {
+            storeFile = file("keystore/flujodeacceso.jks")  // app/keystore/flujodeacceso.jks
+            storePassword = "flujo123"
+            keyAlias = "flujodeacceso"
+            keyPassword = "flujo123"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("equipo")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("equipo")
         }
     }
     compileOptions {

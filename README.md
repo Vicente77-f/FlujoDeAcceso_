@@ -69,8 +69,39 @@ Kotlin 2.0.21 · Jetpack Compose (BOM 2024.09.00) · Material Design 3 · Naviga
 
 Si el backend no está encendido, la app funciona igual con los datos guardados en el teléfono. Los cambios se envían cuando vuelve la conexión.
 
-## APK firmado
-El APK firmado se publica en la sección **Releases** de este repositorio. La llave de firma (`.jks`) **no** se sube al repositorio.
+## Instalación y APK firmado
+- **APK firmado (debug):** [descargar desde Drive](https://drive.google.com/file/d/1vzdmpVI_jnTre6CCe7w3y6-dd4pskzOM/view?usp=sharing), o escanear el QR:
+
+  ![QR para instalar la app](docs/qr-instalar.png)
+
+- **Llave de firma:** `app/keystore/flujodeacceso.jks` (alias `flujodeacceso`).
+- **Configuración de la firma:** `app/build.gradle.kts`, bloque `signingConfigs` ("equipo"), aplicado a las variantes `debug` y `release`.
+- **Generar el APK:** *Build → Build APK(s)*, o `.\gradlew assembleDebug`. Queda en `app/build/outputs/apk/debug/app-debug.apk`.
+- **Verificar la firma:** `.\gradlew signingReport`.
+
+Al instalarla desde el QR en un teléfono real, la app funciona con los datos guardados en el teléfono. Para sincronizar con los microservicios hay que usar el emulador (`10.0.2.2`) o cambiar las URL de `RetrofitInstance` por la IP del PC.
+
+## Endpoints usados
+**Propios** ([detalle en el README del backend](https://github.com/MatiasErices/FlujoDeAcceso-backend)):
+
+| Microservicio | Método y ruta | Uso en la app |
+|---|---|---|
+| usuarioMS (8081) | `POST /api/v1/usuarios/login` | Iniciar sesión |
+| turnoMS (8082) | `POST /api/v1/turnos` | Crear turno |
+| turnoMS | `GET /api/v1/turnos?fecha=` | Panel del supervisor |
+| turnoMS | `PUT /api/v1/turnos/{id}/cerrar` | Finalizar turno |
+| turnoMS | `PUT /api/v1/turnos/{id}/exportado` | Marcar CSV exportado |
+| turnoMS | `DELETE /api/v1/turnos/{id}` | Eliminar turno |
+| turnoMS | `PUT /api/v1/turnos/{id}/conteos/{hora}` | Guardar conteo |
+| turnoMS | `PUT /api/v1/turnos/{id}/conteos/{hora}/correccion` | Corrección del supervisor |
+| turnoMS | `GET /api/v1/conteos?fecha=` | Conteos del día |
+
+**Externo:** Open-Meteo, `GET https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.66&current=temperature_2m,precipitation,weather_code` (clima al iniciar turno).
+
+## Trabajo colaborativo
+- **Planificación:** [tablero de Trello](https://trello.com/b/o4T78Zms)
+- **Commits por persona:** [Contributors](https://github.com/Vicente77-f/FlujoDeAcceso_/graphs/contributors) · [Pull Requests](https://github.com/Vicente77-f/FlujoDeAcceso_/pulls?q=is%3Apr)
+- Cada tarea se desarrolló en su propia rama (`feature/...`, `docs/...`) y se unió a `main` con un Pull Request revisado por el otro integrante.
 
 ## Usuarios de demostración
 
