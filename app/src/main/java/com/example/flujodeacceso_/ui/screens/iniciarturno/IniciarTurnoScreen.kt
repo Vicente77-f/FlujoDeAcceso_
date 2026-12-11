@@ -1,11 +1,7 @@
 package com.example.flujodeacceso_.ui.screens.iniciarturno
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PlayArrow
@@ -58,9 +55,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.flujodeacceso_.model.Acceso
 import com.example.flujodeacceso_.model.TipoTurno
+import com.example.flujodeacceso_.ui.components.CameraCapture
 import com.example.flujodeacceso_.viewmodel.IniciarTurnoViewModel
 import java.io.File
-import androidx.compose.material.icons.filled.Cloud
+
 /** Crea un archivo vacío (con nombre único) en la carpeta privada "fotos". */
 private fun crearArchivoFoto(context: Context): File {
     val carpeta = File(context.filesDir, "fotos").apply { if (!exists()) mkdirs() }
@@ -80,31 +78,8 @@ fun IniciarTurnoScreen(
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Dirección de la foto mientras la cámara está abierta. rememberSaveable: si Android
-    // recrea la pantalla mientras se usa la cámara, no se pierde.
-    var uriPendiente by rememberSaveable { mutableStateOf<String?>(null) }
-
-    // Lanzador de la cámara: al volver, "exito" indica si se guardó una foto
-    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { exito ->
-        val uri = uriPendiente
-        if (exito && uri != null) {
-            viewModel.onFotoTomada(uri)
-        } else {
-            Toast.makeText(context, "No se tomó la foto", Toast.LENGTH_SHORT).show()
-        }
-        uriPendiente = null
-    }
-
-    val tomarFoto: () -> Unit = {
-        val uri = uriSegura(context, crearArchivoFoto(context))
-        uriPendiente = uri.toString()
-        try {
-            camara.launch(uri)
-        } catch (e: ActivityNotFoundException) {
-            uriPendiente = null
-            Toast.makeText(context, "No hay una app de cámara disponible", Toast.LENGTH_LONG).show()
-        }
-    }
+    // true = se muestra la cámara (CameraX) en vez del formulario
+    var mostrarCamara by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(estado.turnoCreadoId) {
         estado.turnoCreadoId?.let { id ->
@@ -113,6 +88,17 @@ fun IniciarTurnoScreen(
         }
     }
 
+    if (mostrarCamara) {
+        CameraCapture(
+            carpeta = "puestos",
+            onImageCaptured = { uri ->
+                viewModel.onFotoTomada(uri.toString())
+                mostrarCamara = false
+            },
+            onClose = { mostrarCamara = false }
+        )
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -254,7 +240,7 @@ fun IniciarTurnoScreen(
                     }
                 }
             }
-            OutlinedButton(onClick = tomarFoto, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { mostrarCamara = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.PhotoCamera, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(if (foto == null) "Tomar foto" else "Repetir foto")
