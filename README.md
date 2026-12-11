@@ -38,9 +38,9 @@ Aplicación Android interna para que el personal de una tienda departamental reg
 | Estado | `StateFlow` en los ViewModels; los datos sobreviven al girar la pantalla |
 | Animaciones | Transiciones entre pantallas, números animados, barras animadas y mensajes con `AnimatedVisibility` |
 | Persistencia local | **Room** (SQLite): tablas `usuarios`, `turnos` y `conteos`, con inserción, consulta, actualización y eliminación |
-| Recurso nativo 1 | **Cámara**: `ActivityResultContracts.TakePicture` + `FileProvider` (foto en almacenamiento privado) |
+| Recurso nativo 1 | **Cámara con CameraX** (`ui/components/CameraCapture.kt`): vista previa dentro de la app (`PreviewView`), captura con `ImageCapture` y cambio de lente. La foto se guarda en almacenamiento privado (`files/fotos/puestos`) y en Room solo se guarda su ruta |
 | Recurso nativo 2 | **Archivos**: `ActivityResultContracts.CreateDocument` para guardar el CSV donde el usuario elija |
-| Seguridad | Contraseñas guardadas como hash SHA-256. Ningún recurso nativo pide permisos peligrosos: la cámara la maneja la app del sistema y el selector de documentos da acceso solo al archivo elegido |
+| Seguridad y permisos | Contraseñas guardadas como hash SHA-256. Permiso `CAMERA` declarado en el Manifest y solicitado **en tiempo de ejecución** con `RequestPermission()`; si se rechaza, se muestra un mensaje y un botón para pedirlo de nuevo. El selector de documentos da acceso solo al archivo elegido |
 | Consumo de API REST | **Retrofit 2.11** + Gson: `data/remote/` (un `ApiService` por servidor) y `RetrofitInstance` |
 | Microservicios propios | `usuarioMS` (login y roles) y `turnoMS` (turnos, conteos y corrección), en Spring Boot + MySQL |
 | API externa | **Open-Meteo**: temperatura, precipitación y estado del cielo en Santiago |
@@ -56,7 +56,7 @@ fecha,turno,acceso,hora,hombres,mujeres,menores,sin_clasificar,transito
 Nombre sugerido: `flujo_2026-10-13_AM_A1.csv`. Solo incluye las horas con registros.
 
 ## Tecnologías
-Kotlin 2.0.21 · Jetpack Compose (BOM 2024.09.00) · Material Design 3 · Navigation Compose 2.9.5 · Room 2.6.1 con KSP · Coil 2.7.0 · AGP 8.13 · Gradle 8.13 · minSdk 24, targetSdk 36.
+Kotlin 2.0.21 · Jetpack Compose (BOM 2024.09.00) · Material Design 3 · Navigation Compose 2.9.5 · Room 2.6.1 con KSP · Coil 2.7.0 · AGP 8.13 · Gradle 8.13 · minSdk 24, targetSdk 36 · Retrofit 2.11 · CameraX 1.4.2
 
 
 ## Cómo ejecutar

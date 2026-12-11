@@ -1,7 +1,5 @@
 package com.example.flujodeacceso_.ui.screens.iniciarturno
 
-import android.content.Context
-import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -46,10 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
@@ -57,17 +53,7 @@ import com.example.flujodeacceso_.model.Acceso
 import com.example.flujodeacceso_.model.TipoTurno
 import com.example.flujodeacceso_.ui.components.CameraCapture
 import com.example.flujodeacceso_.viewmodel.IniciarTurnoViewModel
-import java.io.File
 
-/** Crea un archivo vacío (con nombre único) en la carpeta privada "fotos". */
-private fun crearArchivoFoto(context: Context): File {
-    val carpeta = File(context.filesDir, "fotos").apply { if (!exists()) mkdirs() }
-    return File(carpeta, "puesto_${System.currentTimeMillis()}.jpg")
-}
-
-/** Dirección segura (content://) del archivo, para entregársela a la app de cámara. */
-private fun uriSegura(context: Context, archivo: File): Uri =
-    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo)
 
 @Composable
 fun IniciarTurnoScreen(
@@ -76,7 +62,6 @@ fun IniciarTurnoScreen(
     viewModel: IniciarTurnoViewModel = viewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
     // true = se muestra la cámara (CameraX) en vez del formulario
     var mostrarCamara by rememberSaveable { mutableStateOf(false) }
