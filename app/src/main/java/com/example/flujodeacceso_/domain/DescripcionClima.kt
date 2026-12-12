@@ -1,6 +1,5 @@
 package com.example.flujodeacceso_.domain
 
-/** Traduce el código WMO que entrega Open-Meteo a un texto corto. */
 fun describirClima(codigo: Int): String = when (codigo) {
     0 -> "Despejado"
     1, 2 -> "Parcialmente nublado"

@@ -38,7 +38,7 @@ class GeneradorCsvTest {
     @Test
     fun omiteLasHorasSinRegistros() {
         val lineas = generarCsv(turno, listOf(conteo(10, 0), conteo(12, 3))).trim().lines()
-        assertEquals(2, lineas.size) // encabezado + solo la hora 12
+        assertEquals(2, lineas.size)
     }
 
     @Test

@@ -35,13 +35,11 @@ class PanelSupervisorViewModel(application: Application) : AndroidViewModel(appl
     private val usuarioRepository = UsuarioRepository(baseDeDatos.usuarioDao())
 
     private val hoy = fechaHoy()
-    private val fecha = MutableStateFlow(FECHA_DEMO)          // Día que se está mirando
+    private val fecha = MutableStateFlow(FECHA_DEMO)
     private val turnoPorEliminar = MutableStateFlow<Turno?>(null)
     private val mensaje = MutableStateFlow<String?>(null)
-    private val nombres = mutableMapOf<Long, String>()        // Caché: id del usuario → nombre
+    private val nombres = mutableMapOf<Long, String>()
 
-    // Cada vez que cambia el día, se observan los turnos y conteos de ESE día.
-    // Room vuelve a emitir solo cuando cambian las tablas (por ejemplo, al eliminar un turno).
     @OptIn(ExperimentalCoroutinesApi::class)
     private val datosDelDia = fecha.flatMapLatest { dia ->
         combine(turnoRepository.turnosDeFecha(dia), turnoRepository.conteosDeFecha(dia)) { turnos, conteos ->
@@ -58,7 +56,6 @@ class PanelSupervisorViewModel(application: Application) : AndroidViewModel(appl
     init {
         actualizarDesdeServidor(fecha.value)
     }
-    // ---------- Acciones de la pantalla ----------
 
     fun verDemo() {
         fecha.value = FECHA_DEMO
@@ -84,8 +81,6 @@ class PanelSupervisorViewModel(application: Application) : AndroidViewModel(appl
         turnoPorEliminar.value = null
     }
 
-    /** DELETE en Room: el CASCADE borra también los conteos del turno. */
-    /** Borra en turnoMS y en Room (el CASCADE borra los conteos). Sin conexión, avisa y no borra. */
     fun confirmarEliminar() {
         val turno = turnoPorEliminar.value ?: return
         turnoPorEliminar.value = null
@@ -97,7 +92,6 @@ class PanelSupervisorViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    /** Sube lo pendiente y descarga el día desde turnoMS. Room actualiza la pantalla solo (Flow). */
     private fun actualizarDesdeServidor(dia: String) {
         viewModelScope.launch {
             turnoRepository.sincronizarPendientes()
@@ -107,8 +101,6 @@ class PanelSupervisorViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    // ---------- Cálculos ----------
-
     private suspend fun construirEstado(
         dia: String,
         turnos: List<Turno>,
@@ -116,7 +108,7 @@ class PanelSupervisorViewModel(application: Application) : AndroidViewModel(appl
         eliminar: Turno?,
         aviso: String?
     ): PanelSupervisorUiState {
-        val tipoDeTurno = turnos.associate { it.id to it.tipo }   // turnoId → AM o PM
+        val tipoDeTurno = turnos.associate { it.id to it.tipo }
 
         fun ingresos(tipo: TipoTurno, acceso: Acceso? = null): Int = conteos
             .filter { c -> tipoDeTurno[c.turnoId] == tipo && (acceso == null || c.acceso == acceso) }

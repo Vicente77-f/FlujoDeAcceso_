@@ -2,10 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- La app usa la cámara si existe, pero también se instala en equipos sin cámara -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <!-- Permiso de cámara (se pide también en tiempo de ejecución) -->
     <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -34,7 +32,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Comparte de forma segura el archivo donde la cámara guarda la foto -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

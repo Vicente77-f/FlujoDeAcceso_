@@ -69,7 +69,6 @@ fun ContadorScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // ---------- Encabezado ----------
             Text(estado.titulo, style = MaterialTheme.typography.headlineSmall)
             Text(
                 estado.subtitulo,
@@ -85,7 +84,6 @@ fun ContadorScreen(
                 )
             }
 
-            // ---------- Total ----------
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -108,7 +106,6 @@ fun ContadorScreen(
                 }
             }
 
-            // ---------- Categorías ----------
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     CategoriaConteo.entries
@@ -133,7 +130,6 @@ fun ContadorScreen(
                 }
             }
 
-            // ---------- Tránsito ----------
             Card(modifier = Modifier.fillMaxWidth()) {
                 val transito = CategoriaConteo.TRANSITO
                 FilaContador(
@@ -147,7 +143,6 @@ fun ContadorScreen(
                 )
             }
 
-            // ---------- Error de validación (animado) ----------
             AnimatedVisibility(visible = estado.error != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error)
@@ -155,7 +150,6 @@ fun ContadorScreen(
                 }
             }
 
-            // ---------- Último registro + Deshacer (animado) ----------
             AnimatedVisibility(visible = estado.mensaje != null) {
                 Surface(
                     color = MaterialTheme.colorScheme.inverseSurface,
@@ -181,7 +175,6 @@ fun ContadorScreen(
                 }
             }
 
-            // ---------- Finalizar ----------
             OutlinedButton(
                 onClick = { confirmarFin = true },
                 modifier = Modifier
@@ -195,7 +188,6 @@ fun ContadorScreen(
         }
     }
 
-    // ---------- Confirmación ----------
     if (confirmarFin) {
         AlertDialog(
             onDismissRequest = { confirmarFin = false },

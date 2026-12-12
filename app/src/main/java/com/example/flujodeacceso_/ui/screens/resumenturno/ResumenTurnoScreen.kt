@@ -64,16 +64,14 @@ import androidx.compose.material.icons.filled.Edit
 fun ResumenTurnoScreen(
     onSalir: () -> Unit,
     textoSalir: String = "Cerrar sesión",
-    onCorregir: (() -> Unit)? = null,           // Solo el supervisor recibe esta acción
+    onCorregir: (() -> Unit)? = null,
     viewModel: ResumenTurnoViewModel = viewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Se vuelve a leer cada vez que la pantalla aparece (por ejemplo, al volver de corregir)
     LaunchedEffect(Unit) { viewModel.cargarResumen() }
 
-    // Recurso nativo 2: el selector de documentos del sistema pregunta DÓNDE guardar el CSV
     val crearArchivo = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
     ) { uri ->
@@ -94,7 +92,6 @@ fun ResumenTurnoScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // ---------- Encabezado ----------
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("Resumen del turno", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(estado.titulo, style = MaterialTheme.typography.headlineSmall)
@@ -108,7 +105,6 @@ fun ResumenTurnoScreen(
 
         FotoDelPuesto(estado.fotoUri)
 
-        // ---------- Total ----------
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             modifier = Modifier.fillMaxWidth()
@@ -123,7 +119,6 @@ fun ResumenTurnoScreen(
             }
         }
 
-        // ---------- Por categoría ----------
         Text("Por categoría", style = MaterialTheme.typography.titleMedium)
         OutlinedCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,7 +130,6 @@ fun ResumenTurnoScreen(
             }
         }
 
-        // ---------- Por hora ----------
         Text("Por hora", style = MaterialTheme.typography.titleMedium)
         if (estado.porHora.isEmpty()) {
             Text("Sin registros en este turno", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -153,7 +147,6 @@ fun ResumenTurnoScreen(
             }
         }
 
-        // ---------- Vista previa del CSV ----------
         Text("Vista previa del archivo", style = MaterialTheme.typography.titleMedium)
         Text(estado.nombreArchivo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(
@@ -167,7 +160,6 @@ fun ResumenTurnoScreen(
             Text(estado.vistaPreviaCsv, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
         }
 
-        // ---------- Mensajes ----------
         Aviso(texto = estado.mensaje, esError = false)
         Aviso(texto = estado.error, esError = true)
         if (estado.exportado && estado.mensaje == null) {
@@ -177,7 +169,6 @@ fun ResumenTurnoScreen(
         if (estado.corregido) {
             Aviso(texto = "Este turno fue corregido por un supervisor", esError = false)
         }
-        // ---------- Botones ----------
         Button(
             onClick = {
                 try {
@@ -220,7 +211,6 @@ fun ResumenTurnoScreen(
     }
 }
 
-/** Foto del puesto con bordes redondeados, o un aviso si el turno no tiene foto. */
 @Composable
 private fun FotoDelPuesto(fotoUri: String?) {
     if (fotoUri != null) {
@@ -250,12 +240,10 @@ private fun FotoDelPuesto(fotoUri: String?) {
     }
 }
 
-/** Fila con nombre, cantidad, porcentaje y una barra que crece con animación. */
 @Composable
 private fun BarraCategoria(etiqueta: String, valor: Int, total: Int) {
     val proporcion = if (total > 0) valor.toFloat() / total else 0f
 
-    // Animación: al abrir la pantalla la barra parte en 0 y crece hasta su valor
     var mostrar by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { mostrar = true }
     val progreso by animateFloatAsState(
@@ -279,7 +267,6 @@ private fun BarraCategoria(etiqueta: String, valor: Int, total: Int) {
     }
 }
 
-/** Mensaje con ícono que aparece y desaparece con animación. */
 @Composable
 private fun Aviso(texto: String?, esError: Boolean) {
     AnimatedVisibility(visible = texto != null) {

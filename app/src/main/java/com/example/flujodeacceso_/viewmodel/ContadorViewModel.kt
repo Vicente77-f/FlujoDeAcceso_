@@ -22,14 +22,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ContadorViewModel(
-    application: Application,          // El orden (Application, SavedStateHandle) es obligatorio
+    application: Application,
     savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
 
-    // Debe declararse ANTES del bloque init, porque init ya lo usa
     private val turnoRepository = TurnoRepository(AppDatabase.obtener(application).turnoDao())
 
-    // El turnoId llega desde la ruta "contador/{turnoId}"
     private val turnoId: Long = checkNotNull(savedStateHandle.get<Long>(ARG_TURNO_ID)) {
         "Falta el id del turno en la ruta"
     }
@@ -38,7 +36,7 @@ class ContadorViewModel(
     val estado: StateFlow<ContadorUiState> = _estado
 
     private var turno: Turno? = null
-    private var conteos: List<ConteoAcceso> = emptyList() // Una fila por hora
+    private var conteos: List<ConteoAcceso> = emptyList()
 
     private data class Accion(val categoria: CategoriaConteo, val delta: Int, val hora: Int)
     private var ultimaAccion: Accion? = null
@@ -83,8 +81,6 @@ class ContadorViewModel(
         }
     }
 
-    // ---------- Lógica interna ----------
-
     private fun cambiar(categoria: CategoriaConteo, delta: Int) {
         val t = turno ?: return
         val hora = franjaActual(t)
@@ -95,7 +91,6 @@ class ContadorViewModel(
         }
     }
 
-    /** Aplica el cambio en el conteo de "hora", lo valida y lo guarda. Devuelve true si fue válido. */
     private fun aplicar(categoria: CategoriaConteo, delta: Int, hora: Int): Boolean {
         val t = turno ?: return false
         val actual = conteos.find { it.hora == hora }
@@ -113,7 +108,6 @@ class ContadorViewModel(
         return true
     }
 
-    /** Hora donde se registran los toques. Fuera del horario del turno (pruebas), usa la primera franja. */
     private fun franjaActual(t: Turno): Int {
         val hora = horaActual()
         return if (t.tipo.incluyeHora(hora)) hora else t.tipo.horaInicio

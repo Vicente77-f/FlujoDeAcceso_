@@ -56,20 +56,15 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.io.File
 
-/**
- * Cámara dentro de la app (CameraX). Primero pide el permiso CAMERA;
- * con permiso muestra la vista previa y guarda la foto en files/fotos/<carpeta>.
- */
 @Composable
 fun CameraCapture(
-    carpeta: String,                    // subcarpeta dentro de files/fotos, por ejemplo "puestos"
-    onImageCaptured: (Uri) -> Unit,     // se llama con la ruta de la foto guardada
-    onClose: () -> Unit,                // cerrar sin tomar foto
+    carpeta: String,
+    onImageCaptured: (Uri) -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
 
-    // ¿Ya tiene permiso? Se revisa al abrir
     var tienePermiso by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -77,18 +72,15 @@ fun CameraCapture(
         )
     }
 
-    // Muestra el diálogo del sistema "¿Permitir que la app tome fotos?"
     val lanzadorPermiso = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { concedido -> tienePermiso = concedido }
     )
 
-    // Al aparecer, si no tiene permiso, lo pide
     LaunchedEffect(Unit) {
         if (!tienePermiso) lanzadorPermiso.launch(Manifest.permission.CAMERA)
     }
 
-    // El botón "atrás" del teléfono cierra la cámara, no la pantalla
     BackHandler(onBack = onClose)
 
     if (tienePermiso) {
@@ -125,18 +117,15 @@ private fun VistaPreviaCamara(
     var lente by remember { mutableIntStateOf(CameraSelector.LENS_FACING_BACK) }
     var capturando by remember { mutableStateOf(false) }
 
-    // Vista donde CameraX dibuja la imagen en vivo
     val previewView = remember {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
     }
-    // Caso de uso que toma la foto
     val imageCapture = remember {
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
             .build()
     }
 
-    // Une la cámara al ciclo de vida de la pantalla; se repite al cambiar de lente
     DisposableEffect(lente) {
         val proveedorFuture = ProcessCameraProvider.getInstance(context)
         proveedorFuture.addListener({
@@ -153,7 +142,6 @@ private fun VistaPreviaCamara(
             }
         }, ContextCompat.getMainExecutor(context))
 
-        // Al salir de la pantalla se libera la cámara
         onDispose {
             if (proveedorFuture.isDone) proveedorFuture.get().unbindAll()
         }
@@ -212,12 +200,11 @@ private fun VistaPreviaCamara(
                 }
             }
 
-            Spacer(modifier = Modifier.size(48.dp)) // equilibra la fila
+            Spacer(modifier = Modifier.size(48.dp))
         }
     }
 }
 
-/** Guarda la foto en files/fotos/<carpeta>/img_<hora>.jpg (carpeta privada de la app). */
 private fun tomarFoto(
     context: Context,
     imageCapture: ImageCapture,

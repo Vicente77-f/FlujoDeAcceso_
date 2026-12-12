@@ -11,10 +11,8 @@ import com.example.flujodeacceso_.model.Acceso
 import com.example.flujodeacceso_.model.Rol
 import com.example.flujodeacceso_.model.TipoTurno
 
-/** Día de los datos de demostración (FICTICIOS, coherentes con el mockup). */
 const val FECHA_DEMO = "2026-10-13"
 
-/** SHA-256 de "demo1234" y de "super1234". En el código solo aparece el hash. */
 const val HASH_DEMO = "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d"
 const val HASH_SUPERVISOR = "e80b9b5a428eaa804690ad5096312c0aa713f6253da6aa23784b1b2867e37472"
 
@@ -30,7 +28,6 @@ val usuariosSemilla = listOf(
     UsuarioEntity(9, "Ignacio S.", "ignacio.s@duoc.cl", Rol.EMPLEADO, HASH_DEMO)
 )
 
-/** Totales de cada turno del 13-oct. El tránsito está INCLUIDO en los ingresos. */
 private data class TurnoDemo(
     val id: Long, val usuarioId: Long, val acceso: Acceso, val tipo: TipoTurno,
     val hombres: Int, val mujeres: Int, val menores: Int, val sinClasificar: Int,
@@ -38,17 +35,16 @@ private data class TurnoDemo(
 )
 
 private val turnosDemo = listOf(
-    TurnoDemo(1, 1, Acceso.A1, TipoTurno.AM, 210, 246, 71, 13, 128, exportado = true),   // 540
-    TurnoDemo(2, 4, Acceso.A2, TipoTurno.AM, 148, 173, 50, 9, 54, exportado = true),     // 380
-    TurnoDemo(3, 5, Acceso.A3, TipoTurno.AM, 117, 136, 40, 7, 28, exportado = true),     // 300
-    TurnoDemo(4, 6, Acceso.A4, TipoTurno.AM, 307, 360, 104, 19, 283, exportado = true),  // 790
-    TurnoDemo(5, 2, Acceso.A1, TipoTurno.PM, 272, 319, 92, 17, 165, exportado = true),   // 700
-    TurnoDemo(6, 7, Acceso.A2, TipoTurno.PM, 187, 219, 63, 11, 68, exportado = true),    // 480
-    TurnoDemo(7, 8, Acceso.A3, TipoTurno.PM, 121, 141, 41, 7, 29, exportado = false),    // 310
-    TurnoDemo(8, 9, Acceso.A4, TipoTurno.PM, 288, 336, 99, 17, 265, exportado = false)   // 740
+    TurnoDemo(1, 1, Acceso.A1, TipoTurno.AM, 210, 246, 71, 13, 128, exportado = true),
+    TurnoDemo(2, 4, Acceso.A2, TipoTurno.AM, 148, 173, 50, 9, 54, exportado = true),
+    TurnoDemo(3, 5, Acceso.A3, TipoTurno.AM, 117, 136, 40, 7, 28, exportado = true),
+    TurnoDemo(4, 6, Acceso.A4, TipoTurno.AM, 307, 360, 104, 19, 283, exportado = true),
+    TurnoDemo(5, 2, Acceso.A1, TipoTurno.PM, 272, 319, 92, 17, 165, exportado = true),
+    TurnoDemo(6, 7, Acceso.A2, TipoTurno.PM, 187, 219, 63, 11, 68, exportado = true),
+    TurnoDemo(7, 8, Acceso.A3, TipoTurno.PM, 121, 141, 41, 7, 29, exportado = false),
+    TurnoDemo(8, 9, Acceso.A4, TipoTurno.PM, 288, 336, 99, 17, 265, exportado = false)
 )
 
-/** Porcentaje del turno que llega en cada una de sus 5 horas (suma 100). */
 private val PESOS_POR_HORA = listOf(16, 20, 24, 22, 18)
 
 fun turnosSemilla(): List<TurnoEntity> = turnosDemo.map { d ->
@@ -57,7 +53,7 @@ fun turnosSemilla(): List<TurnoEntity> = turnosDemo.map { d ->
         fecha = FECHA_DEMO,
         horaInicioReal = "${d.tipo.horaInicio}:00",
         horaFinReal = "${d.tipo.horaFin}:00",
-        fotoUri = "",                 // Dato de demostración: sin foto
+        fotoUri = "",
         exportado = d.exportado
     )
 }
@@ -77,7 +73,6 @@ fun conteosSemilla(): List<ConteoAccesoEntity> = turnosDemo.flatMap { d ->
     }
 }
 
-/** Se llama cada vez que se abre la base. IGNORE: si la fila ya existe, no hace nada. */
 fun sembrarDatos(db: SupportSQLiteDatabase) {
     usuariosSemilla.forEach { u ->
         insertar(db, "usuarios", ContentValues().apply {
@@ -85,7 +80,6 @@ fun sembrarDatos(db: SupportSQLiteDatabase) {
             put("rol", u.rol.name); put("claveHash", u.claveHash)
         })
     }
-    // Solo con la tabla vacía: si el supervisor borra un turno demo, no "revive" al reiniciar
     if (!estaVacia(db, "turnos")) return
     turnosSemilla().forEach { t ->
         insertar(db, "turnos", ContentValues().apply {

@@ -5,8 +5,6 @@ import com.example.flujodeacceso_.model.ConteoAcceso
 import com.example.flujodeacceso_.model.TipoTurno
 import com.example.flujodeacceso_.model.Turno
 
-// Gson convierte los enum por su nombre: "A1" ↔ Acceso.A1, "AM" ↔ TipoTurno.AM
-
 data class TurnoRequestDto(
     val usuarioId: Long, val acceso: Acceso, val tipo: TipoTurno,
     val fecha: String, val horaInicioReal: String, val fotoUri: String
@@ -34,7 +32,6 @@ data class ConteoDto(
     val hombres: Int, val mujeres: Int, val menores: Int, val sinClasificar: Int, val transito: Int
 )
 
-// ---------- Conversiones ----------
 fun TurnoDto.aTurno(): Turno = Turno(
     id = id, usuarioId = usuarioId, acceso = acceso, tipo = tipo, fecha = fecha,
     horaInicioReal = horaInicioReal, horaFinReal = horaFinReal,

@@ -62,7 +62,6 @@ class ValidacionesLoginTest {
     }
 }
 
-/** DAO falso: imita a Room con una lista en memoria para probar el Repository sin Android. */
 private class UsuarioDaoFalso : UsuarioDao {
     private val cuentas = listOf(
         UsuarioEntity(1, "Camila R.", "camila.r@tienda-demo.cl", Rol.EMPLEADO, hashClave("demo1234")),
@@ -75,10 +74,9 @@ private class UsuarioDaoFalso : UsuarioDao {
     override suspend fun buscarPorId(id: Long): UsuarioEntity? =
         cuentas.find { it.id == id }
 
-    override suspend fun guardar(usuario: UsuarioEntity) {}   // Aquí no se necesita guardar
+    override suspend fun guardar(usuario: UsuarioEntity) {}
 }
 
-/** API falsa: simula que el servidor no responde, así se prueba el login con Room. */
 private class ApiSinConexion : UsuarioApiService {
     override suspend fun login(request: LoginRequestDto): UsuarioDto = throw IOException("Sin conexión")
     override suspend fun obtenerUsuario(id: Long): UsuarioDto = throw IOException("Sin conexión")

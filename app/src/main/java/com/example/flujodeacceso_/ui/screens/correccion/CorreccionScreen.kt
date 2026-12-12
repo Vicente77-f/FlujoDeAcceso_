@@ -57,7 +57,6 @@ fun CorreccionScreen(
         Text("Corregir conteo", style = MaterialTheme.typography.headlineSmall)
         Text(estado.titulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        // ---------- 1. Hora ----------
         Text("1. Elige la hora", style = MaterialTheme.typography.titleMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -72,7 +71,6 @@ fun CorreccionScreen(
             }
         }
 
-        // ---------- 2. Valores ----------
         Text("2. Ajusta los valores", style = MaterialTheme.typography.titleMedium)
         CategoriaConteo.entries.forEach { categoria ->
             OutlinedTextField(
@@ -85,11 +83,9 @@ fun CorreccionScreen(
             )
         }
 
-        // ---------- Mensajes ----------
         estado.mensaje?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         estado.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
-        // ---------- Botones ----------
         Button(
             onClick = viewModel::guardar,
             enabled = !estado.guardando && estado.horaSeleccionada != null,

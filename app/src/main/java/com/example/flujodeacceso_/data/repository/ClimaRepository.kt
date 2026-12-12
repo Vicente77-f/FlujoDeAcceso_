@@ -8,7 +8,6 @@ import java.io.IOException
 
 class ClimaRepository(private val api: ClimaApiService = ClimaApiService.instancia) {
 
-    /** Si falla, la app sigue funcionando: el clima es información extra, no obligatoria. */
     suspend fun climaActual(): Result<Clima> = try {
         Result.success(api.climaActual(LATITUD_SANTIAGO, LONGITUD_SANTIAGO, CAMPOS).actual.aClima())
     } catch (e: IOException) {

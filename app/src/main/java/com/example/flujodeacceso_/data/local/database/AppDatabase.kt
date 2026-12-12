@@ -33,14 +33,12 @@ abstract class AppDatabase : RoomDatabase() {
                     "flujo_acceso.db"
                 )
                     .addCallback(object : RoomDatabase.Callback() {
-                        // onOpen corre cada vez que se abre la base: así los datos demo
-                        // también vuelven después de una migración destructiva.
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             super.onOpen(db)
                             sembrarDatos(db)
                         }
                     })
-                    .fallbackToDestructiveMigration() // Si sube "version", borra y recrea las tablas
+                    .fallbackToDestructiveMigration()
                     .build()
                     .also { instancia = it }
             }

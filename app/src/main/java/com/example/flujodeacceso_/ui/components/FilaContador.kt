@@ -28,7 +28,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** Número que se desliza hacia arriba al aumentar y hacia abajo al disminuir. */
 @Composable
 fun NumeroAnimado(valor: Int, style: TextStyle, modifier: Modifier = Modifier) {
     AnimatedContent(
@@ -50,7 +49,6 @@ fun NumeroAnimado(valor: Int, style: TextStyle, modifier: Modifier = Modifier) {
     }
 }
 
-/** Fila: etiqueta, botón −, número animado y botón +. */
 @Composable
 fun FilaContador(
     etiqueta: String,
