@@ -70,13 +70,13 @@ Kotlin 2.0.21 · Jetpack Compose (BOM 2024.09.00) · Material Design 3 · Naviga
 Si el backend no está encendido, la app funciona igual con los datos guardados en el teléfono. Los cambios se envían cuando vuelve la conexión.
 
 ## Instalación y APK firmado
-- **APK firmado (debug):** [descargar desde Drive](https://drive.google.com/file/d/1vzdmpVI_jnTre6CCe7w3y6-dd4pskzOM/view?usp=sharing), o escanear el QR:
+- **APK firmado (release):** [descargar desde Drive](https://drive.google.com/file/d/1vzdmpVI_jnTre6CCe7w3y6-dd4pskzOM/view?usp=sharing), o escanear el QR:
 
   ![QR para instalar la app](docs/qr-instalar.png)
 
 - **Llave de firma:** `app/keystore/flujodeacceso.jks` (alias `flujodeacceso`).
 - **Configuración de la firma:** `app/build.gradle.kts`, bloque `signingConfigs` ("equipo"), aplicado a las variantes `debug` y `release`.
-- **Generar el APK:** *Build → Build APK(s)*, o `.\gradlew assembleDebug`. Queda en `app/build/outputs/apk/debug/app-debug.apk`.
+- **Generar el APK:** `.\gradlew assembleRelease` (o *Build → Generate Signed App Bundle or APK → APK → release*). Queda en `app/build/outputs/apk/release/app-release.apk`.
 - **Verificar la firma:** `.\gradlew signingReport`.
 
 Al instalarla desde el QR en un teléfono real, la app funciona con los datos guardados en el teléfono. Para sincronizar con los microservicios hay que usar el emulador (`10.0.2.2`) o cambiar las URL de `RetrofitInstance` por la IP del PC.
