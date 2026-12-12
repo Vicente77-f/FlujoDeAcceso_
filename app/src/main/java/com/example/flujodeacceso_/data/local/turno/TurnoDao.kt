@@ -11,15 +11,14 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TurnoDao {
 
-    // ---------- Turnos ----------
     @Insert
-    suspend fun insertarTurno(turno: TurnoEntity): Long        // Devuelve el id generado
+    suspend fun insertarTurno(turno: TurnoEntity): Long
 
     @Update
-    suspend fun actualizarTurno(turno: TurnoEntity)            // Busca la fila por su id y la reemplaza
+    suspend fun actualizarTurno(turno: TurnoEntity)
 
     @Delete
-    suspend fun eliminarTurno(turno: TurnoEntity)              // CASCADE borra sus conteos
+    suspend fun eliminarTurno(turno: TurnoEntity)
 
     @Query("SELECT * FROM turnos WHERE id = :id")
     suspend fun buscarTurno(id: Long): TurnoEntity?
@@ -33,9 +32,8 @@ interface TurnoDao {
     @Query("SELECT * FROM turnos WHERE fecha = :fecha ORDER BY tipo, acceso")
     fun turnosDeFecha(fecha: String): Flow<List<TurnoEntity>>
 
-    // ---------- Conteos ----------
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun guardarConteo(conteo: ConteoAccesoEntity)      // Si ya existe esa hora, la reemplaza
+    suspend fun guardarConteo(conteo: ConteoAccesoEntity)
 
     @Update
     suspend fun actualizarConteo(conteo: ConteoAccesoEntity)
@@ -46,7 +44,6 @@ interface TurnoDao {
     @Query("SELECT * FROM conteos WHERE fecha = :fecha")
     fun conteosDeFecha(fecha: String): Flow<List<ConteoAccesoEntity>>
 
-    // ---------- Sincronización con turnoMS ----------
     @Query("SELECT * FROM turnos WHERE idRemoto IS NULL")
     suspend fun turnosSinIdRemoto(): List<TurnoEntity>
 
@@ -56,7 +53,6 @@ interface TurnoDao {
     @Query("SELECT * FROM turnos WHERE idRemoto IS NOT NULL AND sincronizado = 0")
     suspend fun turnosPendientes(): List<TurnoEntity>
 
-    /** Solo marca si el turno no cambió mientras se enviaba. */
     @Query("UPDATE turnos SET sincronizado = 1 WHERE id = :id AND exportado = :exportado AND horaFinReal IS :horaFin")
     suspend fun marcarTurnoSincronizado(id: Long, exportado: Boolean, horaFin: String?)
 
@@ -75,7 +71,6 @@ interface TurnoDao {
     @Query("SELECT COUNT(*) FROM conteos WHERE turnoId = :turnoId AND sincronizado = 0")
     suspend fun contarConteosPendientes(turnoId: Long): Int
 
-    /** Solo marca si los valores no cambiaron mientras se enviaban (el empleado sigue tocando). */
     @Query(
         "UPDATE conteos SET sincronizado = 1 WHERE turnoId = :turnoId AND hora = :hora " +
                 "AND hombres = :hombres AND mujeres = :mujeres AND menores = :menores " +

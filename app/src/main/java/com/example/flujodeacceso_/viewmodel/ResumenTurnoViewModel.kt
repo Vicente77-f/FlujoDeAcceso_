@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 class ResumenTurnoViewModel(
-    application: Application,          // El orden (Application, SavedStateHandle) es obligatorio
+    application: Application,
     savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
 
@@ -31,7 +31,6 @@ class ResumenTurnoViewModel(
     private val turnoRepository = TurnoRepository(baseDeDatos.turnoDao())
     private val usuarioRepository = UsuarioRepository(baseDeDatos.usuarioDao())
 
-    // El turnoId llega desde la ruta "resumen_turno/{turnoId}"
     private val turnoId: Long = checkNotNull(savedStateHandle.get<Long>(ARG_TURNO_ID)) {
         "Falta el id del turno en la ruta"
     }
@@ -41,10 +40,6 @@ class ResumenTurnoViewModel(
 
     private var contenidoCsv: String = ""
 
-    // Ya no hay init: la pantalla llama a cargarResumen() cada vez que aparece
-    // (al entrar y al volver de la corrección), así siempre muestra los datos actuales.
-
-    /** Lee el turno, sus conteos y el nombre del responsable desde Room (SELECT). */
     fun cargarResumen() {
         viewModelScope.launch {
             val turno = turnoRepository.obtenerTurno(turnoId)
@@ -77,9 +72,8 @@ class ResumenTurnoViewModel(
         }
     }
 
-    /** Escribe el CSV en el archivo que el usuario eligió y marca el turno como exportado (UPDATE). */
     fun exportar(destino: Uri) {
-        if (_estado.value.exportando) return // Evita exportar dos veces a la vez
+        if (_estado.value.exportando) return
         viewModelScope.launch {
             _estado.update { it.copy(exportando = true, mensaje = null, error = null) }
             try {
@@ -100,7 +94,6 @@ class ResumenTurnoViewModel(
         }
     }
 
-    /** El usuario cerró el selector sin elegir dónde guardar. */
     fun onExportacionCancelada() {
         _estado.update { it.copy(mensaje = "Exportación cancelada", error = null) }
     }

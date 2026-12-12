@@ -16,13 +16,11 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
-    // La base se obtiene con el Application; el ViewModel usa el Repository, no el DAO directo.
     private val repositorio = UsuarioRepository(AppDatabase.obtener(application).usuarioDao())
 
     private val _estado = MutableStateFlow(LoginUiState())
     val estado: StateFlow<LoginUiState> = _estado
 
-    // Al escribir se actualiza el valor y se borra el error de ese campo
     fun onCorreoChange(valor: String) {
         _estado.update { it.copy(correo = valor, errorCorreo = null, errorGeneral = null) }
     }
@@ -33,9 +31,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     fun iniciarSesion() {
         val actual = _estado.value
-        if (actual.cargando) return // Evita enviar dos veces
+        if (actual.cargando) return
 
-        // 1) Validación local: si hay errores, se muestran y NO se consulta al Repository
         val errorCorreo = validarCorreo(actual.correo)
         val errorClave = validarClave(actual.clave)
         if (errorCorreo != null || errorClave != null) {
@@ -43,7 +40,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        // 2) Verificación de credenciales contra la tabla usuarios (asíncrona)
         viewModelScope.launch {
             _estado.update { it.copy(cargando = true, errorGeneral = null) }
             val resultado = repositorio.iniciarSesion(actual.correo, actual.clave)
@@ -57,7 +53,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Se llama después de navegar: limpia el formulario (la contraseña no queda en memoria). */
     fun onNavegacionRealizada() {
         _estado.value = LoginUiState()
     }

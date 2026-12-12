@@ -54,7 +54,6 @@ import com.example.flujodeacceso_.model.TipoTurno
 import com.example.flujodeacceso_.ui.components.CameraCapture
 import com.example.flujodeacceso_.viewmodel.IniciarTurnoViewModel
 
-
 @Composable
 fun IniciarTurnoScreen(
     onTurnoIniciado: (Long) -> Unit,
@@ -63,7 +62,6 @@ fun IniciarTurnoScreen(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
-    // true = se muestra la cámara (CameraX) en vez del formulario
     var mostrarCamara by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(estado.turnoCreadoId) {
@@ -91,7 +89,6 @@ fun IniciarTurnoScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // ---------- Encabezado ----------
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Hola, ${estado.nombreUsuario}", style = MaterialTheme.typography.headlineSmall)
@@ -105,7 +102,6 @@ fun IniciarTurnoScreen(
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Cerrar sesión")
             }
         }
-        // ---------- Clima actual (Open-Meteo) ----------
         estado.clima?.let { clima ->
             OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -125,7 +121,6 @@ fun IniciarTurnoScreen(
             }
         }
 
-        // ---------- 1. Turno ----------
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("1. Turno", style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -153,7 +148,6 @@ fun IniciarTurnoScreen(
             MensajeError(estado.errorTipo)
         }
 
-        // ---------- 2. Acceso ----------
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("2. Acceso asignado", style = MaterialTheme.typography.titleMedium)
             OutlinedCard(modifier = Modifier.fillMaxWidth()) {
@@ -186,7 +180,6 @@ fun IniciarTurnoScreen(
             MensajeError(estado.errorAcceso)
         }
 
-        // ---------- 3. Foto del puesto ----------
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("3. Foto del puesto", style = MaterialTheme.typography.titleMedium)
             val foto = estado.fotoUri
@@ -240,7 +233,6 @@ fun IniciarTurnoScreen(
 
         MensajeError(estado.errorGeneral)
 
-        // ---------- Botón ----------
         Button(
             onClick = viewModel::comenzarTurno,
             enabled = !estado.guardando,
@@ -261,7 +253,6 @@ fun IniciarTurnoScreen(
     }
 }
 
-/** Mensaje de error con ícono, que aparece y desaparece con animación. */
 @Composable
 private fun MensajeError(texto: String?) {
     AnimatedVisibility(visible = texto != null) {

@@ -29,22 +29,19 @@ class TurnoRepository(
     private val api: TurnoApiService = TurnoApiService.instancia
 ) {
 
-    // ---------- Escrituras: primero Room, después el servidor ----------
-
     suspend fun crearTurno(turno: Turno): Long {
-        val id = dao.insertarTurno(turno.aEntidad())   // Sin idRemoto: pendiente de enviar
+        val id = dao.insertarTurno(turno.aEntidad())
         sincronizarEnSegundoPlano()
         return id
     }
 
-    /** Guarda el conteo de una hora: si ya existía para ese turno y hora, lo reemplaza. */
     suspend fun guardarConteo(conteo: ConteoAcceso) {
-        dao.guardarConteo(conteo.aEntidad())            // sincronizado = false
+        dao.guardarConteo(conteo.aEntidad())
         sincronizarEnSegundoPlano()
     }
 
     suspend fun cerrarTurno(id: Long, horaFin: String) {
-        dao.cerrarTurno(id, horaFin)                     // También lo marca como pendiente
+        dao.cerrarTurno(id, horaFin)
         sincronizarEnSegundoPlano()
     }
 
@@ -54,7 +51,6 @@ class TurnoRepository(
         sincronizarEnSegundoPlano()
     }
 
-    /** Sin conexión NO se borra: si se borrara solo en Room, el turno volvería al descargar. */
     suspend fun eliminarTurno(turno: Turno): Result<Unit> {
         val entidad = dao.buscarTurno(turno.id) ?: return Result.success(Unit)
         val idRemoto = entidad.idRemoto
@@ -72,7 +68,6 @@ class TurnoRepository(
         return Result.success(Unit)
     }
 
-    /** Solo el supervisor y solo con conexión: turnoMS verifica su rol con usuarioMS. */
     suspend fun corregirConteo(conteo: ConteoAcceso, supervisorId: Long): Result<Unit> {
         val turno = dao.buscarTurno(conteo.turnoId)
             ?: return Result.failure(IllegalStateException("No se encontró el turno"))
@@ -90,8 +85,6 @@ class TurnoRepository(
         }
     }
 
-    // ---------- Lecturas: siempre desde Room ----------
-
     suspend fun obtenerTurno(id: Long): Turno? = dao.buscarTurno(id)?.aModelo()
 
     suspend fun conteosDeTurno(turnoId: Long): List<ConteoAcceso> =
@@ -105,23 +98,18 @@ class TurnoRepository(
     fun conteosDeFecha(fecha: String): Flow<List<ConteoAcceso>> =
         dao.conteosDeFecha(fecha).map { lista -> lista.map { it.aModelo() } }
 
-    // ---------- Sincronización ----------
-
     private fun sincronizarEnSegundoPlano() {
         alcance.launch { sincronizarPendientes() }
     }
 
-    /** Envía a turnoMS todo lo pendiente. Devuelve false si no hubo conexión. */
     suspend fun sincronizarPendientes(): Boolean = mutex.withLock {
         try {
-            // 1) Turnos creados sin conexión
             for (turno in dao.turnosSinIdRemoto()) {
                 try {
                     val creado = api.crearTurno(turno.aModelo().aRequest())
                     dao.asignarIdRemoto(turno.id, creado.id)
-                } catch (e: HttpException) { /* Rechazado: queda pendiente */ }
+                } catch (e: HttpException) {  }
             }
-            // 2) Conteos pendientes: se envía el valor actual de cada hora
             for (conteo in dao.conteosPendientes()) {
                 val idRemoto = dao.buscarTurno(conteo.turnoId)?.idRemoto ?: continue
                 try {
@@ -130,9 +118,8 @@ class TurnoRepository(
                         conteo.turnoId, conteo.hora, conteo.hombres, conteo.mujeres,
                         conteo.menores, conteo.sinClasificar, conteo.transito
                     )
-                } catch (e: HttpException) { /* Por ejemplo 409: queda pendiente */ }
+                } catch (e: HttpException) {  }
             }
-            // 3) Cierre y exportación: solo cuando ya subieron todos sus conteos
             for (turno in dao.turnosPendientes()) {
                 val idRemoto = turno.idRemoto ?: continue
                 if (dao.contarConteosPendientes(turno.id) > 0) continue
@@ -140,20 +127,19 @@ class TurnoRepository(
                     turno.horaFinReal?.let { api.cerrarTurno(idRemoto, CerrarTurnoRequestDto(it)) }
                     if (turno.exportado) api.marcarExportado(idRemoto)
                     dao.marcarTurnoSincronizado(turno.id, turno.exportado, turno.horaFinReal)
-                } catch (e: HttpException) { /* Queda pendiente */ }
+                } catch (e: HttpException) {  }
             }
             true
         } catch (e: IOException) {
-            false   // Sin conexión: todo sigue guardado en Room y se reintenta después
+            false
         }
     }
 
-    /** Trae del servidor los turnos y conteos de un día y actualiza Room. Devuelve false si no hubo conexión. */
     suspend fun descargarDia(fecha: String): Boolean = mutex.withLock {
         try {
             val turnosServidor = api.turnosDeFecha(fecha)
             val conteosServidor = api.conteosDeFecha(fecha)
-            val idLocalDe = mutableMapOf<Long, Long>()             // idRemoto → id en Room
+            val idLocalDe = mutableMapOf<Long, Long>()
 
             for (dto in turnosServidor) {
                 val local = dao.buscarPorIdRemoto(dto.id)
@@ -163,7 +149,7 @@ class TurnoRepository(
                         dao.actualizarTurno(dto.aEntidadLocal(idLocal = local.id, fotoLocal = local.fotoUri))
                         local.id
                     }
-                    else -> local.id                                  // Tiene cambios sin subir: no se pisan
+                    else -> local.id
                 }
             }
             for (dto in conteosServidor) {
@@ -172,7 +158,6 @@ class TurnoRepository(
                 if (local != null && !local.sincronizado) continue
                 dao.guardarConteo(dto.aConteo().copy(turnoId = turnoId).aEntidad().copy(sincronizado = true))
             }
-            // Turnos que otro supervisor eliminó en el servidor
             val idsServidor = turnosServidor.map { it.id }.toSet()
             dao.listaTurnosDeFecha(fecha)
                 .filter { it.sincronizado && it.idRemoto != null && it.idRemoto !in idsServidor }
@@ -186,14 +171,12 @@ class TurnoRepository(
     }
 
     companion object {
-        // Compartidos por todos los repositorios: nunca hay dos sincronizaciones a la vez
         private val mutex = Mutex()
         private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         const val MENSAJE_SIN_CONEXION = "Sin conexión con el servidor. Intenta más tarde."
     }
 }
 
-/** Turno del servidor → fila de Room. La foto local se conserva: la del otro teléfono no existe aquí. */
 private fun TurnoDto.aEntidadLocal(idLocal: Long, fotoLocal: String?): TurnoEntity = TurnoEntity(
     id = idLocal, usuarioId = usuarioId, acceso = acceso, tipo = tipo, fecha = fecha,
     horaInicioReal = horaInicioReal, horaFinReal = horaFinReal,
@@ -201,7 +184,6 @@ private fun TurnoDto.aEntidadLocal(idLocal: Long, fotoLocal: String?): TurnoEnti
     idRemoto = id, sincronizado = true, corregido = corregido
 )
 
-/** Lee {"mensaje": "..."} del cuerpo de error del backend. */
 private fun mensajeDelServidor(e: HttpException): String {
     val cuerpo = e.response()?.errorBody()?.string()
     val mensaje = try {

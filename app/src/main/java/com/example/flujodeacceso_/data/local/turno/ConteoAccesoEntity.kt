@@ -8,13 +8,13 @@ import com.example.flujodeacceso_.model.ConteoAcceso
 
 @Entity(
     tableName = "conteos",
-    primaryKeys = ["turnoId", "hora"],   // Un solo registro por turno y por hora
+    primaryKeys = ["turnoId", "hora"],
     foreignKeys = [
         ForeignKey(
             entity = TurnoEntity::class,
             parentColumns = ["id"],
             childColumns = ["turnoId"],
-            onDelete = ForeignKey.CASCADE // Al borrar un turno se borran sus conteos
+            onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [Index("turnoId")]
@@ -29,7 +29,7 @@ data class ConteoAccesoEntity(
     val menores: Int,
     val sinClasificar: Int,
     val transito: Int,
-    val sincronizado: Boolean = false   // true = este valor ya está en turnoMS
+    val sincronizado: Boolean = false
 
 )
 
@@ -44,4 +44,3 @@ fun ConteoAcceso.aEntidad(): ConteoAccesoEntity = ConteoAccesoEntity(
     hombres = hombres, mujeres = mujeres, menores = menores,
     sinClasificar = sinClasificar, transito = transito
 )
-

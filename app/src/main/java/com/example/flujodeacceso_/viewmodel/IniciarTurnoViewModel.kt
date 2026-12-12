@@ -28,14 +28,12 @@ class IniciarTurnoViewModel(application: Application) : AndroidViewModel(applica
     private val _estado = MutableStateFlow(
         IniciarTurnoUiState(
             nombreUsuario = SesionRepository.usuarioActual.value?.nombre ?: "",
-            // Sugerencia: preselecciona el turno que corresponde a la hora actual (si hay uno)
             tipo = TipoTurno.entries.find { it.incluyeHora(horaActual()) }
         )
     )
     val estado: StateFlow<IniciarTurnoUiState> = _estado
 
     init {
-        // El clima es información extra: si falla, la pantalla funciona igual
         viewModelScope.launch {
             climaRepository.climaActual().onSuccess { clima ->
                 _estado.update { it.copy(clima = clima) }
@@ -59,7 +57,6 @@ class IniciarTurnoViewModel(application: Application) : AndroidViewModel(applica
         val actual = _estado.value
         if (actual.guardando) return
 
-        // 1) Validación de los tres campos (se muestran todos los errores a la vez)
         val errorTipo = validarTipoTurno(actual.tipo)
         val errorAcceso = validarAcceso(actual.acceso)
         val errorFoto = validarFotosPuesto(actual.fotoUri)
@@ -68,7 +65,6 @@ class IniciarTurnoViewModel(application: Application) : AndroidViewModel(applica
             return
         }
 
-        // 2) Copias locales: Kotlin ya sabe que no son null (smart cast)
         val tipo = actual.tipo ?: return
         val acceso = actual.acceso ?: return
         val foto = actual.fotoUri ?: return
@@ -78,7 +74,6 @@ class IniciarTurnoViewModel(application: Application) : AndroidViewModel(applica
             return
         }
 
-        // 3) Guardar el turno en la tabla turnos (INSERT)
         viewModelScope.launch {
             _estado.update { it.copy(guardando = true, errorGeneral = null) }
             val id = turnoRepository.crearTurno(

@@ -28,7 +28,7 @@ interface TurnoApiService {
     suspend fun marcarExportado(@Path("id") id: Long): TurnoDto
 
     @DELETE("api/v1/turnos/{id}")
-    suspend fun eliminarTurno(@Path("id") id: Long): Response<Unit>   // 204: responde sin cuerpo
+    suspend fun eliminarTurno(@Path("id") id: Long): Response<Unit>
 
     @GET("api/v1/turnos/{id}/conteos")
     suspend fun conteosDeTurno(@Path("id") id: Long): List<ConteoDto>

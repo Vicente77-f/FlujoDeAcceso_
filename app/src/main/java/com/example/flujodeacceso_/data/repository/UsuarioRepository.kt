@@ -15,25 +15,23 @@ const val MENSAJE_LOGIN_INVALIDO = "Correo o contraseña incorrectos"
 
 class UsuarioRepository(
     private val dao: UsuarioDao,
-    private val api: UsuarioApiService = UsuarioApiService.instancia  // Las pruebas pasan una API falsa
+    private val api: UsuarioApiService = UsuarioApiService.instancia
 ) {
 
-    /** Primero pregunta a usuarioMS; si no hay conexión, revisa la copia local (Room). */
     suspend fun iniciarSesion(correo: String, clave: String): Result<Usuario> {
         val correoLimpio = correo.trim()
         return try {
             val usuario = api.login(LoginRequestDto(correoLimpio, clave)).aUsuario()
-            // Copia local para poder entrar después sin conexión
             dao.guardar(UsuarioEntity(usuario.id, usuario.nombre, usuario.correo, usuario.rol, hashClave(clave)))
             Result.success(usuario)
         } catch (e: HttpException) {
             if (e.code() == 401 || e.code() == 400) {
-                Result.failure(IllegalArgumentException(MENSAJE_LOGIN_INVALIDO))  // El servidor la rechazó
+                Result.failure(IllegalArgumentException(MENSAJE_LOGIN_INVALIDO))
             } else {
-                iniciarSesionLocal(correoLimpio, clave)                          // Error del servidor (500, 503)
+                iniciarSesionLocal(correoLimpio, clave)
             }
         } catch (e: IOException) {
-            iniciarSesionLocal(correoLimpio, clave)                              // Sin red o servidor apagado
+            iniciarSesionLocal(correoLimpio, clave)
         }
     }
 

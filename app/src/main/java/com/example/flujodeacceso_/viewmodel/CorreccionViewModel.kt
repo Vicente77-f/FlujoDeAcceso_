@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class CorreccionViewModel(
-    application: Application,          // El orden (Application, SavedStateHandle) es obligatorio
+    application: Application,
     savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
 
@@ -62,7 +62,6 @@ class CorreccionViewModel(
         }
     }
 
-    /** Carga en los campos los valores guardados de esa hora (0 si no hubo registros). */
     fun seleccionarHora(hora: Int) {
         val actual = conteos.find { it.hora == hora }
         _estado.update {
@@ -77,7 +76,6 @@ class CorreccionViewModel(
         }
     }
 
-    /** Solo acepta dígitos: así nunca llega un número negativo ni texto. */
     fun onValorChange(categoria: CategoriaConteo, texto: String) {
         if (texto.length > 5 || texto.any { !it.isDigit() }) return
         _estado.update { it.copy(valores = it.valores + (categoria to texto), mensaje = null, error = null) }
@@ -89,14 +87,12 @@ class CorreccionViewModel(
         val hora = actual.horaSeleccionada ?: return
         if (actual.guardando) return
 
-        // 1) Solo un supervisor (el servidor lo vuelve a verificar con usuarioMS)
         val supervisor = SesionRepository.usuarioActual.value
         if (supervisor == null || supervisor.rol != Rol.SUPERVISOR) {
             _estado.update { it.copy(error = "Solo un supervisor puede corregir") }
             return
         }
 
-        // 2) Todos los campos con número
         val numeros = CategoriaConteo.entries.associateWith { actual.valores[it]?.toIntOrNull() }
         if (numeros.values.any { it == null }) {
             _estado.update { it.copy(error = "Completa todos los campos") }
@@ -111,13 +107,11 @@ class CorreccionViewModel(
             transito = n(CategoriaConteo.TRANSITO)
         )
 
-        // 3) Las mismas reglas que el contador (el tránsito no puede superar los ingresos)
         validarConteo(conteo)?.let { mensaje ->
             _estado.update { it.copy(error = mensaje) }
             return
         }
 
-        // 4) PUT /turnos/{id}/conteos/{hora}/correccion
         viewModelScope.launch {
             _estado.update { it.copy(guardando = true, mensaje = null, error = null) }
             turnoRepository.corregirConteo(conteo, supervisor.id).fold(

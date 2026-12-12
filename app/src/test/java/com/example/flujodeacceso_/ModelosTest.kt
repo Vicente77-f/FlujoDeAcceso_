@@ -12,13 +12,11 @@ import org.junit.Test
 
 class ModelosTest {
 
-    // ---------- Acceso ----------
     @Test
     fun existenExactamenteCuatroAccesos() {
         assertEquals(4, Acceso.entries.size)
     }
 
-    // ---------- ConteoAcceso ----------
     @Test
     fun totalIngresosSumaLasCuatroCategoriasSinContarTransito() {
         val conteo = ConteoAcceso(
@@ -42,7 +40,6 @@ class ModelosTest {
         assertEquals(6, actualizado.mujeres)
     }
 
-    // ---------- TipoTurno ----------
     @Test
     fun lasQuinceHorasPertenecenSoloAlTurnoPM() {
         assertTrue(TipoTurno.AM.incluyeHora(14))
@@ -56,7 +53,6 @@ class ModelosTest {
         assertEquals("10:00 - 15:00", TipoTurno.AM.horario)
     }
 
-    // ---------- Turno ----------
     @Test
     fun turnoSinHoraDeFinEstaAbierto() {
         val turno = Turno(
@@ -67,7 +63,6 @@ class ModelosTest {
         assertFalse(turno.copy(horaFinReal = "15:00").estaAbierto)
     }
 
-    // ---------- ResumenVentas ----------
     @Test
     fun totalTransaccionesSumaAmbosTiposDeCaja() {
         val ventas = ResumenVentas("2026-10-13", 12, 30, 20)

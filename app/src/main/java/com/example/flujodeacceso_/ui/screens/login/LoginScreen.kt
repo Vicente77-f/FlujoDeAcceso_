@@ -53,10 +53,8 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel()
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    // Estado solo visual: rememberSaveable lo conserva al girar
     var mostrarClave by rememberSaveable { mutableStateOf(false) }
 
-    // Cuando hay usuario ingresado, se navega UNA vez y se limpia el formulario
     LaunchedEffect(estado.usuarioIngresado) {
         estado.usuarioIngresado?.let { usuario ->
             onLoginExitoso(usuario.rol)
@@ -81,7 +79,6 @@ fun LoginScreen(
         )
         Spacer(Modifier.height(8.dp))
 
-        // ---------- Correo ----------
         OutlinedTextField(
             value = estado.correo,
             onValueChange = viewModel::onCorreoChange,
@@ -98,7 +95,6 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // ---------- Contraseña ----------
         OutlinedTextField(
             value = estado.clave,
             onValueChange = viewModel::onClaveChange,
@@ -125,7 +121,6 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // ---------- Error general, con animación ----------
         AnimatedVisibility(
             visible = estado.errorGeneral != null,
             enter = fadeIn() + expandVertically(),
@@ -138,7 +133,6 @@ fun LoginScreen(
             )
         }
 
-        // ---------- Botón con indicador de carga ----------
         Button(
             onClick = viewModel::iniciarSesion,
             enabled = !estado.cargando,

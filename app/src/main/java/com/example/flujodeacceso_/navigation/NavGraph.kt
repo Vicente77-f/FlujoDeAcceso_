@@ -25,7 +25,6 @@ fun AppNavGraph(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
-    // Cierra la sesión y vuelve al login borrando todo el historial
     val irALogin: () -> Unit = {
         SesionRepository.cerrar()
         navController.navigate(Screen.Login.route) {
@@ -33,7 +32,6 @@ fun AppNavGraph(
         }
     }
 
-    // Declaración del parámetro turnoId como número Long
     val argumentoTurno = listOf(navArgument(ARG_TURNO_ID) { type = NavType.LongType })
 
     NavHost(
@@ -82,7 +80,6 @@ fun AppNavGraph(
 
         composable(Screen.ResumenTurno.route, arguments = argumentoTurno) { entrada ->
             val turnoId = entrada.arguments?.getLong(ARG_TURNO_ID) ?: 0L
-            // La misma pantalla sirve para el empleado (al cerrar su turno) y para el supervisor
             val desdePanel = navController.previousBackStackEntry?.destination?.route ==
                     Screen.PanelSupervisor.route
             if (desdePanel) {

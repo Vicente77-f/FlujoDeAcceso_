@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp) // Genera el código de Room al compilar
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -19,10 +19,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Firma del equipo: la misma llave para debug y release
     signingConfigs {
         create("equipo") {
-            storeFile = file("keystore/flujodeacceso.jks")  // app/keystore/flujodeacceso.jks
+            storeFile = file("keystore/flujodeacceso.jks")
             storePassword = "flujo123"
             keyAlias = "flujodeacceso"
             keyPassword = "flujo123"
@@ -64,17 +63,14 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.coil.compose)
-    // CameraX: cámara dentro de la app
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
 
-    // Room (persistencia local con SQLite)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-    // Retrofit: consumo de los microservicios y de Open-Meteo
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.kotlinx.coroutines.android)

@@ -82,7 +82,7 @@ class TurnoRepositoryTest {
 
         TurnoRepository(dao, api).sincronizarPendientes()
 
-        assertEquals(listOf("conteo 50/10"), api.llamadas)   // Nunca se envió "cerrar"
+        assertEquals(listOf("conteo 50/10"), api.llamadas)
         assertFalse(dao.turnos.first().sincronizado)
     }
 
@@ -119,7 +119,6 @@ class TurnoRepositoryTest {
     }
 }
 
-/** Respuesta de error como la que envía el backend: {"mensaje": "..."} */
 private fun errorHttp(codigo: Int, mensaje: String) = HttpException(
     Response.error<Any>(
         codigo,
@@ -127,7 +126,6 @@ private fun errorHttp(codigo: Int, mensaje: String) = HttpException(
     )
 )
 
-/** API falsa: anota cada llamada para comprobar el ORDEN de la sincronización. */
 private class TurnoApiFalsa(
     private val sinConexion: Boolean = false,
     private val rechazarConteos: Boolean = false,
@@ -180,7 +178,6 @@ private class TurnoApiFalsa(
     }
 }
 
-/** DAO falso: imita a Room con listas en memoria. */
 private class TurnoDaoEnMemoria(
     val turnos: MutableList<TurnoEntity> = mutableListOf(),
     val conteos: MutableList<ConteoAccesoEntity> = mutableListOf()

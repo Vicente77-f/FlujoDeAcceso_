@@ -54,7 +54,6 @@ fun PanelSupervisorScreen(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
-    // Diálogo de confirmación: su estado vive en el ViewModel, así sobrevive al girar
     estado.turnoPorEliminar?.let { turno ->
         AlertDialog(
             onDismissRequest = viewModel::cancelarEliminar,
@@ -90,7 +89,6 @@ fun PanelSupervisorScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // ---------- Encabezado ----------
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Panel del supervisor", style = MaterialTheme.typography.headlineSmall)
@@ -105,13 +103,11 @@ fun PanelSupervisorScreen(
             }
         }
 
-        // ---------- Selector de día ----------
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = estado.esDemo, onClick = viewModel::verDemo, label = { Text("13-oct (demo)") })
             FilterChip(selected = !estado.esDemo, onClick = viewModel::verHoy, label = { Text("Hoy") })
         }
 
-        // ---------- AM vs PM ----------
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TarjetaTurno("Turno AM", estado.totalAm, Modifier.weight(1f))
             TarjetaTurno("Turno PM", estado.totalPm, Modifier.weight(1f))
@@ -121,7 +117,6 @@ fun PanelSupervisorScreen(
             style = MaterialTheme.typography.bodyMedium
         )
 
-        // ---------- Composición ----------
         Text("Composición", style = MaterialTheme.typography.titleMedium)
         OutlinedCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,7 +126,6 @@ fun PanelSupervisorScreen(
             }
         }
 
-        // ---------- Tabla por acceso ----------
         Text("Ingresos por acceso", style = MaterialTheme.typography.titleMedium)
         OutlinedCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -145,7 +139,6 @@ fun PanelSupervisorScreen(
             }
         }
 
-        // ---------- Ingresos vs. transacciones (solo si hay datos de caja) ----------
         estado.transacciones?.let { transacciones ->
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
@@ -163,7 +156,6 @@ fun PanelSupervisorScreen(
             }
         }
 
-        // ---------- Turnos del día ----------
         Text("Turnos del día", style = MaterialTheme.typography.titleMedium)
         AnimatedVisibility(visible = estado.mensaje != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -28,7 +28,7 @@ class SemillaDatosTest {
         assertEquals(4240, conteos.sumOf { it.totalIngresos })
         assertEquals(2010, conteos.filter { it.turnoId in idsAm }.sumOf { it.totalIngresos })
         assertEquals(1020, conteos.sumOf { it.transito })
-        assertEquals(40, conteos.size) // 8 turnos x 5 horas
+        assertEquals(40, conteos.size)
     }
 
     @Test
